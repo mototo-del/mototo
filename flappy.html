@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>MOTOTO Flappy Bird</title>
+<style>
+body{background:#17110e;color:white;text-align:center;font-family:Arial}
+h1{color:#d69a62}
+canvas{background:skyblue;border:4px solid #70452e;border-radius:12px;max-width:95%;touch-action:manipulation}
+button{padding:12px 25px;background:#a7653d;color:white;border:0;border-radius:8px;font-size:18px}
+</style>
+</head>
+<body>
+<h1>MOTOTO - FLAPPY BIRD</h1>
+<canvas id="game" width="420" height="600"></canvas>
+<p id="info">Başlamak için tıkla veya BOŞLUK'a bas!</p>
+<button onclick="reset()">Yeniden başlat</button>
+<script>
+const c=document.getElementById("game"),ctx=c.getContext("2d");
+let bird,pipes,score,playing=false,started=false,frame=0;
+function reset(){
+ bird={x:100,y:280,v:0};pipes=[];score=0;frame=0;
+ playing=false;started=false;draw();
+ document.getElementById("info").textContent="Başlamak için tıkla veya BOŞLUK'a bas!";
+}
+function flap(){
+ if(!started){started=true;playing=true;}
+ if(playing)bird.v=-3.5;
+}
+c.onclick=flap;
+document.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();flap();}};
+function draw(){
+ ctx.clearRect(0,0,420,600);
+ ctx.fillStyle="#9bdcf5";ctx.fillRect(0,0,420,600);
+ ctx.fillStyle="white";
+ [[60,90],[280,130],[180,55]].forEach(([x,y])=>{
+ ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+20,y-8,20,0,7);ctx.arc(x+40,y,17,0,7);ctx.fill();
+ });
+ pipes.forEach(p=>{
+ ctx.fillStyle="#39a844";
+ ctx.fillRect(p.x,0,58,p.top);
+ ctx.fillRect(p.x-5,p.top-18,68,18);
+ ctx.fillRect(p.x,p.top+235,58,600-p.top-235-72);
+ ctx.fillRect(p.x-5,p.top+235,68,18);
+ });
+ ctx.fillStyle="#c99a56";ctx.fillRect(0,528,420,72);
+ ctx.fillStyle="#6d9e38";ctx.fillRect(0,528,420,12);
+ ctx.fillStyle="#ffd447";
+ ctx.beginPath();ctx.arc(bird.x,bird.y,14,0,7);ctx.fill();
+ ctx.fillStyle="white";ctx.beginPath();ctx.arc(bird.x+6,bird.y-5,5,0,7);ctx.fill();
+ ctx.fillStyle="black";ctx.beginPath();ctx.arc(bird.x+8,bird.y-5,2,0,7);ctx.fill();
+ ctx.fillStyle="#f28b35";ctx.beginPath();ctx.moveTo(bird.x+12,bird.y);ctx.lineTo(bird.x+25,bird.y+5);ctx.lineTo(bird.x+12,bird.y+9);ctx.fill();
+ ctx.fillStyle="white";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.fillText(score,210,45);
+ if(!started||!playing){
+ ctx.fillStyle="#0009";ctx.fillRect(35,225,350,110);
+ ctx.fillStyle="white";ctx.font="bold 24px Arial";
+ ctx.fillText(started?"OYUN BİTTİ":"HAZIR MISIN?",210,270);
+ ctx.font="16px Arial";ctx.fillText("Tıkla veya BOŞLUK'a bas",210,302);
+ }
+}
+function update(){
+ if(playing){
+ frame++;bird.v+=0.09;bird.y+=bird.v;
+ if(frame%150===0)pipes.push({x:430,top:75+Math.random()*170,passed:false});
+ pipes.forEach(p=>{
+ p.x-=1.2;
+ if(!p.passed&&p.x+58<bird.x){p.passed=true;score++;}
+ if(bird.x+14>p.x&&bird.x-14<p.x+58&&
+ (bird.y-14<p.top||bird.y+14>p.top+235))playing=false;
+ });
+ pipes=pipes.filter(p=>p.x>-70);
+ if(bird.y<0||bird.y>514)playing=false;
+ if(!playing)document.getElementById("info").textContent="Oyun bitti! Tekrar başlamak için tıkla.";
+ }
+ draw();requestAnimationFrame(update);
+}
+reset();update();
+</script>
+</body>
+</html>
